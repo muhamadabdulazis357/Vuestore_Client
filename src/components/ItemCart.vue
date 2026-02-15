@@ -1,11 +1,11 @@
 <template>
   <div class="product-container">
-            <img class="product-image" :src="item.imageUrl" :alt="item.name" />
+            <img class="product-image" :src="`http://localhost:3000${item.imageUrl}`" :alt="item.name" />
             <div class="details-wrap">
                 <h3>{{ item.name }}</h3>
                 <p>${{ item.price }}</p>
             </div>
-            <button class="remove-button">Remove</button>
+            <button class="remove-button" @click="$emit('remove-item', item.code)">Remove</button>
         </div>
 </template>
 

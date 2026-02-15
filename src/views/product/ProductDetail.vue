@@ -1,15 +1,16 @@
 <template>
  <div>
    <div id="page-wrap" v-if="product">
+      <h4 class="notif" v-if="notif">Item added successfully</h4>
       <div id="img-wrap">
-         <img :src="product.imageUrl" :alt="product.name" />
+         <img :src="`http://localhost:3000${product.imageUrl}`" :alt="product.name" />
       </div>
       <div id="product-details">
          <h1>{{ product.name }}</h1>
          <h3 id="price">${{ product.price }}</h3>
          <p>{{ product.averageRating }}</p>
          <p>{{ product.description }}</p>
-         <button id="add-to-cart">Add to Cart</button>
+         <button id="add-to-cart" @click="addToCart(product.code)">Add to Cart</button>
       </div>
    </div>
 
@@ -18,7 +19,7 @@
 </template>
 
 <script>
-import { products } from '@/data-seed';
+import axios from 'axios';
 import NotFound from '@/views/errors/NotFound.vue';
 
 export default {
@@ -27,18 +28,22 @@ export default {
    },
    data() {
       return {
-         products: products
+         product: {},
+         notif : false
       }
    },
-   computed: {
-      product() {
-         return this.products.find((p) => {
-            return p.id === this.$route.params.id
-         })
-      }
+   methods: {
+      async addToCart(product) {
+   await axios.post('http://localhost:3000/api/orders/user/1/add', {
+      product: product
+   });
+   this.notif = true;
+}
    },
-   mounted() {
-      console.log(this.product);
+   async created() {
+      const code = this.$route.params.id;
+      const result = await axios.get(`http://localhost:3000/api/products/${code}`);
+      this.product = result.data;
    }
 }
 </script>
@@ -73,4 +78,12 @@ export default {
     top: 24px;
     right: 16px;
   }
+
+   .notif {
+      background-color: #41B883;
+      color: white;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+   }
 </style>

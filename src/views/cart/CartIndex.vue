@@ -2,7 +2,7 @@
     <div>
        <div id="page-wrap">
         <h1>Shopping Cart</h1>
-        <ItemCart v-for="item in cartItems" :key="item.id" :item="item" />
+        <ItemCart v-for="item in cartItems" :key="item.id" :item="item" v-on:remove-item="removeFromCart($event)"/>
         <h3 id="total-price">Total: ${{ totalPrice }}</h3>
         <button id="checkout-button">Checkout</button>
        </div>
@@ -10,7 +10,7 @@
 </template>
 
 <script>
-import { cartItems } from '@/data-seed'; 
+import axios from 'axios';
 import ItemCart from '@/components/ItemCart.vue';
 
 export default {
@@ -19,7 +19,16 @@ export default {
   },
     data() {
         return {
-        cartItems: cartItems
+        cartItems: []
+        }
+    },
+    methods: {
+        async removeFromCart(product) {
+            await axios.delete(`http://localhost:3000/api/orders/user/1/product/${product}`);
+            let indexCart = this.cartItems.map(function(item) {
+              return item.code
+            }).indexOf(product);
+            this.cartItems.splice(indexCart, 1);
         }
     },
     computed: {
@@ -29,6 +38,16 @@ export default {
             0
         );
     }    
+    },
+    async created() {
+        const result = await axios.get('http://localhost:3000/api/orders/user/1');
+        let data = Object.assign({},
+          ...(result.data.map(
+            result => ({
+               cart_items: result.products 
+              })
+            )));
+        this.cartItems = data.cart_items;
     }
 }
 </script>
